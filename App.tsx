@@ -1,20 +1,105 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from "react";
+import {
+  Alert,
+  Button,
+  FlatList,
+  Keyboard,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
+import TodoItem from "./components/TodoItem";
+
+interface ITodo {
+  id: string;
+  task: string;
+}
 
 export default function App() {
+  const [todo, setTodo] = useState("");
+  const [listTodo, setListTodo] = useState<ITodo[]>([
+    { id: "1", task: "Learn React Native" },
+    { id: "2", task: "Build a Todo App" },
+    { id: "3", task: "Profit!" },
+  ]);
+
+  const handlerAddTodo = () => {
+    if (!todo) {
+      Alert.alert("Warning", "Please enter your task!");
+      return;
+    }
+    setListTodo([...listTodo, { id: Date.now().toString(), task: todo }]);
+    setTodo("");
+  };
+
+  const handlerDeleteTodo = (id: string) => {
+    Alert.alert("Confirm", "Are you sure to delete this task?", [
+      {
+        text: "Cancel",
+      },
+      {
+        text: "OK",
+        onPress: () =>
+          setListTodo((prev) => listTodo.filter((item) => item.id !== id)),
+      },
+    ]);
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
+      <View style={styles.container}>
+        {/* Header */}
+        <Text style={styles.header}>Todo App</Text>
+
+        {/* Form */}
+        <View>
+          <TextInput
+            onChangeText={(value) => setTodo(value)}
+            value={todo}
+            style={styles.todoInput}
+            placeholder="Enter your task..."
+          />
+          <Button title="Add" onPress={handlerAddTodo} />
+        </View>
+        {/* List todo */}
+        <View>
+          <FlatList
+            data={listTodo}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <TodoItem item={item} handlerDeleteTodo={handlerDeleteTodo} />
+            )}
+          ></FlatList>
+        </View>
+      </View>
+    </TouchableWithoutFeedback>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 50,
+    paddingHorizontal: 20,
+    backgroundColor: "#fff",
+  },
+  header: {
+    backgroundColor: "green",
+    paddingHorizontal: 20,
+    textAlign: "center",
+    fontSize: 32,
+    fontWeight: "500",
+    color: "white",
+    borderRadius: 10,
+  },
+  todoInput: {
+    marginVertical: 16,
+    borderWidth: 1,
+    borderBlockColor: "gray",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 6,
   },
 });
